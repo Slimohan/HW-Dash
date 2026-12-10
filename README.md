@@ -44,6 +44,10 @@ iscc installer\HWDash.iss
 
 Developer flag: `HWDash.exe --no-elevate --screenshot out.png [--page 0|1|2] [--open hottest|status|tile0]` renders the window to a PNG and exits.
 
+## License
+
+HW Dash is released under the [GNU General Public License v3.0](LICENSE).
+
 ## Credits
 
 Sensor access is provided by [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0). HW Dash is an independent project and is not affiliated with CPUID or HWMonitor.
