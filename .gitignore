@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+publish*/
+dist/
+installer/output/
+HWDash/icon.png

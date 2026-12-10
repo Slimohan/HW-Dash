@@ -1,0 +1,161 @@
+<Application x:Class="HWDash.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:HWDash"
+             ThemeMode="Dark">
+    <Application.Resources>
+        <Color x:Key="BgColor">#0E1117</Color>
+        <SolidColorBrush x:Key="Bg" Color="#0E1117"/>
+        <SolidColorBrush x:Key="Panel" Color="#161B22"/>
+        <SolidColorBrush x:Key="Panel2" Color="#1C232D"/>
+        <SolidColorBrush x:Key="Line" Color="#263040"/>
+        <SolidColorBrush x:Key="Text" Color="#E6EDF3"/>
+        <SolidColorBrush x:Key="Muted" Color="#8B98A9"/>
+        <SolidColorBrush x:Key="Accent" Color="#4CC2FF"/>
+        <SolidColorBrush x:Key="Track" Color="#263040"/>
+
+        <local:LevelBrushConverter x:Key="LevelBrush"/>
+        <local:LevelSparkConverter x:Key="LevelSpark"/>
+        <local:NotEmptyToVisibilityConverter x:Key="NotEmptyVis"/>
+        <local:InvertBoolToVisibilityConverter x:Key="InvVis"/>
+        <BooleanToVisibilityConverter x:Key="BoolVis"/>
+
+        <Style x:Key="MutedText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+        </Style>
+
+        <!-- Nav buttons -->
+        <Style x:Key="Nav" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="b" CornerRadius="8" Padding="14,10" Margin="0,2" Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="#1C232D"/>
+                                <Setter Property="Foreground" Value="{StaticResource Text}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="#17324A"/>
+                                <Setter Property="Foreground" Value="#7DD3FC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Chips: toggle + plain button -->
+        <Style x:Key="Chip" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="b" CornerRadius="8" Padding="12,8" Background="#1C232D" BorderBrush="#263040" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#4CC2FF"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="#17324A"/>
+                                <Setter TargetName="b" Property="BorderBrush" Value="#4CC2FF"/>
+                                <Setter Property="Foreground" Value="#7DD3FC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ChipButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" CornerRadius="8" Padding="12,8" Background="#1C232D" BorderBrush="#263040" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#4CC2FF"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Background" Value="#17324A"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Slim progress bar -->
+        <Style x:Key="Bar" TargetType="ProgressBar">
+            <Setter Property="Height" Value="6"/>
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border Background="{StaticResource Track}" CornerRadius="3"/>
+                            <Border x:Name="PART_Track">
+                                <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="3"/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Panel}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+        </Style>
+
+        <Style x:Key="ClickCard" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="{StaticResource Panel}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="#4CC2FF"/>
+                    <Setter Property="Background" Value="#1A212B"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="Star" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ToolTip" Value="Pin to Overview"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <TextBlock x:Name="g" Text="&#xE734;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#4A5568"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center" Width="26"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="g" Property="Foreground" Value="#7DD3FC"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="g" Property="Text" Value="&#xE735;"/>
+                                <Setter TargetName="g" Property="Foreground" Value="#FFC24B"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Badge -->
+        <DataTemplate x:Key="BadgeTemplate">
+            <Border Width="40" Height="40" CornerRadius="10" Background="{Binding Accent}" Opacity="1">
+                <TextBlock Text="{Binding Badge}" Foreground="#0B1016" FontWeight="Bold" FontSize="12"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+        </DataTemplate>
+    </Application.Resources>
+</Application>
