@@ -8,6 +8,7 @@ First release.
 
 **Install:** download and run `HWDash-Setup-1.0.0.exe` (Windows 10/11 x64, no .NET needed). Unsigned: if SmartScreen appears choose More info -> Run anyway.
 
-SHA-256: `66EBFD92F6853610A75BD0084FA26251D9C20460B61B177225D6BAB5DC907D1D`
+SHA-256: `2CC81B1111629F4E08867918CC002141033F46B727938DDA26A9C96D847DBB1A`
+
 
 
