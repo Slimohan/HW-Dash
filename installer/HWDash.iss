@@ -1,6 +1,6 @@
 ﻿; HW Dash installer (Inno Setup)
 #define AppName "HW Dash"
-#define AppVersion "1.0.1"
+#define AppVersion "1.0.2"
 #define AppExe "HWDash.exe"
 
 [Setup]
@@ -59,4 +59,5 @@ begin
     Result := Major < 2;
   end;
 end;
+
 

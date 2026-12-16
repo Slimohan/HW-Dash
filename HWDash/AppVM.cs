@@ -196,7 +196,7 @@ public class AppVM : Notify
             {
                 if (s.HasValue) active++;
                 if (s.Level == 1) warm++; else if (s.Level >= 2) hotCount++;
-                if (s.Type == SensorType.Temperature && s.Current is double c && (hot is null || c > hot.Current)) hot = s;
+                if (s.Type == SensorType.Temperature && !s.IsLimit && s.Current is double c && (hot is null || c > hot.Current)) hot = s;
             }
         Hottest = hot is null ? "–" : hot.ValueText;
         HottestLevel = hot?.Level ?? 0;
@@ -350,7 +350,7 @@ public class AppVM : Notify
         if (!IsFlat) { if (FlatList.Count > 0) FlatList.Clear(); Raise(nameof(FlatEmpty)); return; }
         var all = Hardware.SelectMany(h => h.Sensors).Where(s => s.HasValue && s.Matches(_search, _typeFilter));
         var list = (_focus == FocusKind.Hottest
-            ? all.Where(s => s.Type == SensorType.Temperature).OrderByDescending(s => s.Current)
+            ? all.Where(s => s.Type == SensorType.Temperature && !s.IsLimit).OrderByDescending(s => s.Current)
             : all.Where(s => s.Level >= 1).OrderByDescending(s => s.Level).ThenByDescending(s => s.Current)).ToList();
         if (!list.SequenceEqual(FlatList))
         {
@@ -364,7 +364,7 @@ public class AppVM : Notify
 
     static ISensor? Pick(IEnumerable<IHardware> hws, SensorType t, params string[] names)
     {
-        var list = hws.SelectMany(h => h.Sensors).Where(s => s.SensorType == t).ToList();
+        var list = hws.SelectMany(h => h.Sensors).Where(s => s.SensorType == t && !(t == SensorType.Temperature && SensorVM.IsLimitName(s.Name))).ToList();
         foreach (var n in names)
         {
             var m = list.FirstOrDefault(s => s.Name.Equals(n, StringComparison.OrdinalIgnoreCase))
@@ -446,9 +446,15 @@ public class AppVM : Notify
         var mem = _svc.All.Where(h => h.HardwareType == HardwareType.Memory).ToList();
         if (mem.Count > 0)
         {
-            var load = Pick(mem, SensorType.Load, "Memory");
-            var used = Pick(mem, SensorType.Data, "Memory Used");
-            var avail = Pick(mem, SensorType.Data, "Memory Available");
+            // LibreHardwareMonitor exposes physical RAM ("Total Memory") and the virtual/commit limit
+            // ("Virtual Memory", RAM + page file) as separate devices whose sensors share the same names.
+            // Keep them apart, otherwise virtual figures (e.g. 83 GB on a 32 GB PC) leak into the RAM card.
+            var physical = mem.Where(h => !h.Name.Contains("Virtual", StringComparison.OrdinalIgnoreCase)).ToList();
+            var virt = mem.Where(h => h.Name.Contains("Virtual", StringComparison.OrdinalIgnoreCase)).ToList();
+            if (physical.Count == 0) physical = mem;
+            var load = Pick(physical, SensorType.Load, "Memory");
+            var used = Pick(physical, SensorType.Data, "Memory Used");
+            var avail = Pick(physical, SensorType.Data, "Memory Available");
             var tile = new TileVM
             {
                 Title = "System Memory", Subtitle = "RAM", Badge = "RAM", Accent = Theme.Accent("#34D399"),
@@ -457,9 +463,19 @@ public class AppVM : Notify
                 HeadRead = used is null ? null : () => Head(used)
             };
             Stat(tile, "Available", avail);
-            Stat(tile, "Virtual memory", Pick(mem, SensorType.Load, "Virtual Memory"));
-            Stat(tile, "Virtual used", Pick(mem, SensorType.Data, "Virtual Memory Used"));
-            foreach (var t in mem.SelectMany(m => m.Sensors).Where(s => s.SensorType == SensorType.Temperature).Take(2))
+            if (used != null && avail != null)
+                Stat(tile, "Installed (usable)", () =>
+                    Val(used) is double u && Val(avail) is double a ? Fmt.Value(SensorType.Data, u + a) : null);
+            if (virt.Count > 0)
+            {
+                var vUsed = Pick(virt, SensorType.Data, "Memory Used", "Virtual Memory Used");
+                var vAvail = Pick(virt, SensorType.Data, "Memory Available", "Virtual Memory Available");
+                if (vUsed != null && vAvail != null)
+                    Stat(tile, "Virtual (RAM + page file)", () =>
+                        Val(vUsed) is double u && Val(vAvail) is double a
+                            ? $"{Fmt.Value(SensorType.Data, u)} / {Fmt.Value(SensorType.Data, u + a)}" : null);
+            }
+            foreach (var t in physical.SelectMany(m => m.Sensors).Where(s => s.SensorType == SensorType.Temperature && !SensorVM.IsLimitName(s.Name)).Take(2))
                 Stat(tile, t.Name, t);
             AddTile(tile, mem);
         }

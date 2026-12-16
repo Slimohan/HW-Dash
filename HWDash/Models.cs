@@ -139,6 +139,16 @@ public class SensorVM : Notify
     public string TypeLabel => Fmt.TypeTitle(Type);
     public string Id { get; }
     public SensorType Type { get; }
+    /// <summary>
+    /// Drives and DIMMs also publish temperature *limits* (e.g. "Critical Temperature", "Warning Temperature")
+    /// and settings such as "Temperature Sensor Resolution" as temperature sensors. They are thresholds,
+    /// not live readings, so they must never count as the hottest sensor or raise an alert.
+    /// </summary>
+    public static bool IsLimitName(string name) =>
+        name.Contains("Critical", StringComparison.OrdinalIgnoreCase) || name.Contains("Warning", StringComparison.OrdinalIgnoreCase) ||
+        name.Contains("Resolution", StringComparison.OrdinalIgnoreCase) || name.Contains("Threshold", StringComparison.OrdinalIgnoreCase) ||
+        name.Contains("Limit", StringComparison.OrdinalIgnoreCase) || name.Contains("Trip", StringComparison.OrdinalIgnoreCase);
+    public bool IsLimit => Type == SensorType.Temperature && IsLimitName(Name);
     public double? Current => _cur;
     public double? MinValue => _minV;
     public double? MaxValue => _maxV;
@@ -176,7 +186,7 @@ public class SensorVM : Notify
         ValueText = Fmt.Value(Type, d);
         MinText = Fmt.Value(Type, _minV.Value);
         MaxText = Fmt.Value(Type, _maxV.Value);
-        Level = Fmt.Level(Type, d);
+        Level = IsLimit ? 0 : Fmt.Level(Type, d);
         Pct = Math.Clamp(Type switch
         {
             SensorType.Load or SensorType.Control or SensorType.Level or SensorType.Humidity => d / 100,
@@ -233,7 +243,7 @@ public class HardwareVM : Notify
     {
         SensorVM? hot = null;
         foreach (var s in Sensors)
-            if (s.Type == SensorType.Temperature && s.Current is double c && (hot is null || c > hot.Current)) hot = s;
+            if (s.Type == SensorType.Temperature && !s.IsLimit && s.Current is double c && (hot is null || c > hot.Current)) hot = s;
         TempText = hot?.ValueText ?? "";
         TempLevel = hot?.Level ?? 0;
         SensorVM? load = null;
