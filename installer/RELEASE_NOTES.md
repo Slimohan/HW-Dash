@@ -1,4 +1,4 @@
-## HW Dash 1.0.1
+﻿## HW Dash 1.0.1
 
 Fixes CPU temperature, power and clock readings not showing.
 
@@ -7,4 +7,4 @@ Fixes CPU temperature, power and clock readings not showing.
 
 **Install:** download and run `HWDash-Setup-1.0.1.exe` (Windows 10/11 x64, no .NET needed). Unsigned: if SmartScreen appears choose More info -> Run anyway.
 
-SHA-256: `REPLACE_WITH_INSTALLER_HASH`
+SHA-256: `D938FFD348CD0D880086D218FEA0477A728F7327CD9B5A27699B453E587E2FA0`
