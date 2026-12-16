@@ -6,3 +6,4 @@ publish*/
 dist/
 installer/output/
 HWDash/icon.png
+installer/redist/

@@ -290,8 +290,10 @@
                 </StackPanel>
             </Grid>
 
+            <!-- warning banners -->
+            <StackPanel Grid.Row="1">
             <!-- admin banner -->
-            <Border Grid.Row="1" Margin="28,0,28,12" Padding="16,10" CornerRadius="10" Background="#3A2A12" BorderBrush="#7A5418" BorderThickness="1"
+            <Border Margin="28,0,28,12" Padding="16,10" CornerRadius="10" Background="#3A2A12" BorderBrush="#7A5418" BorderThickness="1"
                     Visibility="{Binding ShowAdminBanner, Converter={StaticResource BoolVis}}">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -300,6 +302,17 @@
                     <Button Grid.Column="1" Style="{StaticResource ChipButton}" Content="Restart as administrator" Command="{Binding RestartAdminCommand}" Margin="16,0,0,0"/>
                 </Grid>
             </Border>
+
+            <!-- sensor driver (PawnIO) banner -->
+            <Border Margin="28,0,28,12" Padding="16,10" CornerRadius="10" Background="#3A2A12" BorderBrush="#7A5418" BorderThickness="1"
+                    Visibility="{Binding ShowDriverBanner, Converter={StaticResource BoolVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Foreground="#FFD9A0" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding DriverBannerText, Mode=OneWay}"/>
+                    <Button Grid.Column="1" Style="{StaticResource ChipButton}" Content="{Binding DriverButtonText, Mode=OneWay}" Command="{Binding InstallDriverCommand}" Margin="16,0,0,0"/>
+                </Grid>
+            </Border>
+            </StackPanel>
 
             <!-- pages -->
             <Grid Grid.Row="2">

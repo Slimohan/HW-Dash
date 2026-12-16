@@ -40,6 +40,9 @@ public class AppVM : Notify
         OsName = RuntimeInformation.OSDescription;
         ResetCommand = new RelayCommand(ResetMinMax);
         RestartAdminCommand = new RelayCommand(App.RestartElevated);
+        InstallDriverCommand = new RelayCommand(PawnIO.Install);
+        DriverOutdated = PawnIO.IsOutdated;
+        ShowDriverBanner = !PawnIO.IsInstalled;
         ExpandAllCommand = new RelayCommand(() => { foreach (var h in Hardware) h.IsExpanded = true; });
         CollapseAllCommand = new RelayCommand(() => { foreach (var h in Hardware) h.IsExpanded = false; });
         OpenLogsCommand = new RelayCommand(() =>
@@ -64,6 +67,7 @@ public class AppVM : Notify
 
     public ICommand ResetCommand { get; }
     public ICommand RestartAdminCommand { get; }
+    public ICommand InstallDriverCommand { get; }
     public ICommand ExpandAllCommand { get; }
     public ICommand CollapseAllCommand { get; }
     public ICommand OpenLogsCommand { get; }
@@ -81,6 +85,12 @@ public class AppVM : Notify
     public string Uptime => FormatUptime();
     public int SensorTotal { get; private set; }
     public bool ShowAdminBanner => !IsAdmin;
+    public bool ShowDriverBanner { get; }
+    public bool DriverOutdated { get; }
+    public string DriverBannerText => DriverOutdated
+        ? "The PawnIO driver is out of date. CPU temperatures, power, clocks and motherboard sensors can't be read until it's updated."
+        : "The PawnIO driver isn't installed. CPU temperatures, power, clocks and motherboard sensors can't be read without it.";
+    public string DriverButtonText => DriverOutdated ? "Update driver" : "Install driver";
 
     public int Page
     {

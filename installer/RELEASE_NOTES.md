@@ -1,14 +1,10 @@
-﻿## HW Dash 1.0.0
+## HW Dash 1.0.1
 
-First release.
+Fixes CPU temperature, power and clock readings not showing.
 
-- Overview dashboard with device cards, clickable drill-down, pinned sensors and a Settings page
-- Full sensor list with min/max, history graphs, search and filters
-- CSV recording, Â°C/Â°F, adjustable refresh
+- The installer now installs the **PawnIO** sensor driver if it's missing or out of date. HW Dash's sensor library (LibreHardwareMonitor) needs it to read CPU temperatures, package power, core clocks and motherboard sensors.
+- If the driver is missing, HW Dash shows a banner with an **Install driver** button that installs it and restarts the app.
 
-**Install:** download and run `HWDash-Setup-1.0.0.exe` (Windows 10/11 x64, no .NET needed). Unsigned: if SmartScreen appears choose More info -> Run anyway.
+**Install:** download and run `HWDash-Setup-1.0.1.exe` (Windows 10/11 x64, no .NET needed). Unsigned: if SmartScreen appears choose More info -> Run anyway.
 
-SHA-256: `2CC81B1111629F4E08867918CC002141033F46B727938DDA26A9C96D847DBB1A`
-
-
-
+SHA-256: `REPLACE_WITH_INSTALLER_HASH`

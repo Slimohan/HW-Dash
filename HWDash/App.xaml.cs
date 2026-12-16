@@ -28,6 +28,17 @@ public partial class App : Application
         catch (Win32Exception) { /* user declined the UAC prompt */ }
     }
 
+    /// <summary>Start a fresh copy of HW Dash (keeping the current rights) and close this one.</summary>
+    public static void Restart()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!, string.Join(" ", Args)) { UseShellExecute = true });
+            Current.Shutdown();
+        }
+        catch (Win32Exception) { }
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);

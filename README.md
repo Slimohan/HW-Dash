@@ -24,6 +24,8 @@ Download `HWDash-Setup-x.y.z.exe` from the [Releases](../../releases) page and r
 
 HW Dash asks for administrator rights at launch (like HWMonitor) because CPU temperatures, voltages and fan speeds are read through a hardware driver. If you decline it still runs, with limited data.
 
+CPU temperatures, power, clocks and motherboard sensors also need the free [PawnIO](https://pawnio.eu/) driver. The installer sets it up for you; if it's ever missing, HW Dash shows a banner with an **Install driver** button.
+
 > The installer is not code-signed, so Windows SmartScreen may show "Windows protected your PC". Choose **More info -> Run anyway**. Some antivirus tools may also flag hardware-monitoring drivers; this is common for this type of software.
 
 ## Build from source
@@ -38,6 +40,7 @@ dotnet run --project HWDash            # add -- --no-elevate to skip the admin p
 Build the installer (requires [Inno Setup](https://jrsoftware.org/isinfo.php)):
 
 ```powershell
+powershell -ExecutionPolicy Bypass -File installer\get-pawnio.ps1
 dotnet publish HWDash -c Release -r win-x64 --self-contained true -o publish-sc
 iscc installer\HWDash.iss
 ```
